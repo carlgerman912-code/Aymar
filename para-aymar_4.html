@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Para Aymar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Literata:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF3E6;
+    --paper-deep:#F2E8D5;
+    --line:#D9CBAE;
+    --ink:#2E2A26;
+    --ink-soft:#5B5347;
+    --rose:#E8637C;
+    --rose-deep:#D14760;
+    --mustard:#E3B23C;
+    --sage:#8FA37E;
+    --shadow: rgba(46,42,38,0.18);
+    --radius: 14px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(232,99,124,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(143,163,126,0.08), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Literata', serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x:hidden;
+  }
+
+  .page{
+    max-width:600px;
+    margin:0 auto;
+    padding: 28px 20px 100px;
+    position:relative;
+  }
+
+  /* spiral binding */
+  .spiral{
+    position:absolute;
+    left:6px;
+    top:0;
+    bottom:0;
+    width:26px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-evenly;
+    align-items:center;
+    pointer-events:none;
+    z-index:2;
+  }
+  .spiral span{
+    width:14px;height:14px;
+    border-radius:50%;
+    background: var(--paper);
+    border:3px solid var(--ink-soft);
+    opacity:0.35;
+    box-shadow: inset 0 0 0 2px var(--paper);
+  }
+  @media (max-width:480px){
+    .spiral{ width:18px; }
+    .spiral span{ width:10px;height:10px; border-width:2px;}
+  }
+
+  .sheet{
+    margin-left:26px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 38px,
+      var(--line) 39px,
+      transparent 40px
+    );
+    padding-left:4px;
+  }
+  @media (max-width:480px){ .sheet{ margin-left:16px; } }
+
+  section{
+    padding: 34px 6px;
+    opacity:0;
+    transform: translateY(18px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  section.visible{ opacity:1; transform:translateY(0); }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:inline-block;
+    background: var(--paper-deep);
+    padding:4px 10px;
+    border-radius:5px;
+    transform: rotate(-1.5deg);
+    border:1px solid var(--line);
+  }
+
+  h1{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size: clamp(2.6rem, 9vw, 4.2rem);
+    line-height:1;
+    margin: 14px 0 4px;
+    color: var(--rose-deep);
+  }
+
+  h2{
+    font-family:'Caveat', cursive;
+    font-weight:600;
+    font-size: clamp(2rem, 6vw, 2.7rem);
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+
+  p{
+    font-size: clamp(1rem, 2.4vw, 1.14rem);
+    line-height:1.85;
+    color: var(--ink);
+    margin: 0 0 14px;
+  }
+
+  .highlight{
+    background: linear-gradient(120deg, rgba(232,99,124,0.28) 0%, rgba(232,99,124,0.28) 100%);
+    background-repeat:no-repeat;
+    background-size:100% 40%;
+    background-position:0 88%;
+    padding:0 2px;
+  }
+
+  .hero-doodle{
+    font-size:1.6rem;
+    margin-top:8px;
+    opacity:0.8;
+  }
+
+  /* polaroid */
+  .polaroid{
+    background:#fff;
+    padding:14px 14px 46px;
+    width:min(260px, 70vw);
+    margin: 18px auto 8px;
+    box-shadow: 0 14px 26px var(--shadow), 0 2px 4px var(--shadow);
+    transform: rotate(-4deg);
+    position:relative;
+    border-radius:2px;
+  }
+  .polaroid-inner{
+    aspect-ratio: 1 / 1;
+    border-radius:1px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(232,99,124,0.35), transparent 55%),
+      radial-gradient(circle at 70% 70%, rgba(227,178,60,0.3), transparent 55%),
+      linear-gradient(135deg, #F4E9D8, #F0DFC7);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Caveat', cursive;
+    font-size:3rem;
+    color: var(--rose-deep);
+    overflow:hidden;
+  }
+  .polaroid-caption{
+    position:absolute;
+    bottom:10px; left:0; right:0;
+    text-align:center;
+    font-family:'Caveat', cursive;
+    font-size:1.4rem;
+    color: var(--ink-soft);
+  }
+  .tape{
+    position:absolute;
+    width:70px; height:26px;
+    top:-14px; left:50%;
+    transform: translateX(-50%) rotate(-3deg);
+    background: repeating-linear-gradient(45deg, var(--mustard), var(--mustard) 6px, #EBC15A 6px, #EBC15A 12px);
+    opacity:0.85;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .stamp{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Mono', monospace;
+    font-size:0.8rem;
+    color: var(--sage);
+    border:1.5px dashed var(--sage);
+    padding:8px 12px;
+    border-radius:8px;
+    transform: rotate(1deg);
+    margin:6px 0 20px;
+  }
+
+  .signoff{
+    font-family:'Caveat', cursive;
+    font-size:1.9rem;
+    color: var(--ink);
+    margin-top: 6px;
+  }
+  .signoff span{ color: var(--rose-deep); font-size:2.2rem; }
+
+  /* game section */
+  .game-card{
+    background: var(--paper-deep);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align:center;
+    box-shadow: 0 10px 22px var(--shadow);
+  }
+
+  .ask-btn, .continue-btn{
+    font-family:'Space Mono', monospace;
+    font-size:0.95rem;
+    background: var(--ink);
+    color: var(--paper);
+    border:none;
+    padding: 14px 26px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: transform 0.2s ease;
+  }
+  .ask-btn:active, .continue-btn:active{ transform: scale(0.96); }
+  .ask-btn:focus-visible, .continue-btn:focus-visible,
+  .btn-yes:focus-visible, .btn-no:focus-visible{
+    outline: 3px solid var(--rose-deep);
+    outline-offset:3px;
+  }
+
+  .question-wrap{ display:none; }
+  .question-wrap.active{ display:block; }
+
+  .question-wrap h2{ margin-bottom:26px; }
+
+  .btn-area{
+    position:relative;
+    height: 190px;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  .btn-yes, .btn-no{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:1.05rem;
+    border-radius:999px;
+    border:none;
+    padding: 16px 30px;
+    cursor:pointer;
+    touch-action: manipulation;
+  }
+
+  .btn-yes{
+    background: var(--rose-deep);
+    color:#fff;
+    position:relative;
+    z-index:1;
+    box-shadow: 0 8px 18px rgba(209,71,96,0.35);
+    transition: transform 0.25s ease, font-size 0.25s ease;
+  }
+
+  .btn-no{
+    background: transparent;
+    color: var(--ink-soft);
+    border:1.5px solid var(--ink-soft);
+    position:absolute;
+    left:50%; top: 100px;
+    transform: translate(-50%,-50%);
+    transition: left 0.28s ease, top 0.28s ease, transform 0.28s ease;
+    z-index:2;
+  }
+
+  .hint{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color: var(--ink-soft);
+    margin-top:18px;
+    opacity:0.75;
+  }
+
+  /* reveal overlay */
+  .reveal{
+    position:fixed;
+    inset:0;
+    background: var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding:30px 20px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.5s ease;
+    z-index:50;
+    overflow-y:auto;
+  }
+  .reveal.active{ opacity:1; pointer-events:auto; }
+
+  .reveal h2{
+    font-size: clamp(2.2rem, 9vw, 3.2rem);
+    color: var(--rose-deep);
+    margin-bottom:10px;
+  }
+  .reveal p{ max-width:420px; }
+
+  .step{ display:none; width:100%; max-width:420px; }
+  .step.active{ display:flex; flex-direction:column; align-items:center; }
+
+  .step-eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    color: var(--ink-soft);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+
+  /* place options */
+  .place-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:12px;
+    width:100%;
+    margin: 18px 0 22px;
+  }
+  @media (max-width:400px){
+    .place-grid{ grid-template-columns: 1fr; }
+  }
+
+  .place-card{
+    background: var(--paper-deep);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 10px;
+    cursor:pointer;
+    font-family:'Literata', serif;
+    color: var(--ink);
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .place-card:hover{ transform: translateY(-3px); }
+  .place-card .icon{ font-size:1.8rem; display:block; margin-bottom:6px; }
+  .place-card span.label{ font-family:'Caveat', cursive; font-size:1.3rem; }
+  .place-card.selected{
+    border-color: var(--rose-deep);
+    background: rgba(232,99,124,0.14);
+  }
+
+  /* calendar */
+  .calendar{
+    width:100%;
+    background: var(--paper-deep);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 16px 0 20px;
+  }
+  .cal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .cal-header button{
+    background:none;
+    border:1.5px solid var(--ink-soft);
+    color: var(--ink-soft);
+    border-radius:999px;
+    width:30px; height:30px;
+    cursor:pointer;
+    font-size:1rem;
+    line-height:1;
+  }
+  .cal-header button:disabled{ opacity:0.3; cursor:default; }
+  .cal-month{
+    font-family:'Caveat', cursive;
+    font-size:1.5rem;
+    color: var(--rose-deep);
+    text-transform:capitalize;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap:4px;
+    text-align:center;
+  }
+  .cal-grid .dow{
+    font-family:'Space Mono', monospace;
+    font-size:0.65rem;
+    color: var(--ink-soft);
+    padding-bottom:4px;
+  }
+  .cal-day{
+    aspect-ratio:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:8px;
+    font-family:'Literata', serif;
+    font-size:0.85rem;
+    cursor:pointer;
+    color: var(--ink);
+  }
+  .cal-day:hover{ background: rgba(232,99,124,0.15); }
+  .cal-day.empty{ cursor:default; }
+  .cal-day.empty:hover{ background:none; }
+  .cal-day.disabled{ color: var(--line); cursor:default; }
+  .cal-day.disabled:hover{ background:none; }
+  .cal-day.selected{
+    background: var(--rose-deep);
+    color:#fff;
+    font-weight:700;
+  }
+
+  .selection-summary{
+    font-family:'Caveat', cursive;
+    font-size:1.3rem;
+    color: var(--ink-soft);
+    min-height:1.6rem;
+    margin-bottom:6px;
+  }
+
+  .step-actions{
+    display:flex;
+    gap:10px;
+    margin-top:6px;
+  }
+
+  .btn-secondary{
+    font-family:'Space Mono', monospace;
+    font-size:0.85rem;
+    background: transparent;
+    color: var(--ink-soft);
+    border:1.5px solid var(--ink-soft);
+    padding: 12px 20px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+
+  .btn-primary{
+    font-family:'Space Mono', monospace;
+    font-size:0.85rem;
+    background: var(--rose-deep);
+    color:#fff;
+    border:none;
+    padding: 12px 24px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: opacity 0.2s ease;
+  }
+  .btn-primary:disabled{ opacity:0.4; cursor:default; }
+
+  .heart{
+    position:absolute;
+    top:-10%;
+    font-size: 1.4rem;
+    animation: fall linear forwards;
+    opacity:0.9;
+  }
+  @keyframes fall{
+    to{ transform: translateY(115vh) rotate(360deg); opacity:0.2; }
+  }
+
+  footer{
+    text-align:center;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    color: var(--ink-soft);
+    opacity:0.5;
+    padding: 30px 0 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="spiral" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="sheet">
+
+    <section>
+      <span class="eyebrow">una nota de Carl</span>
+      <h1>Para Aymar,</h1>
+      <p class="hero-doodle">✨🖊️💛</p>
+    </section>
+
+    <section>
+      <h2>Tengo que decirte algo</h2>
+      <p>Desde que nos conocimos en el poli, algo cambió. Sé que suena a cliché, pero contigo todo es distinto: <span class="highlight">tu actitud</span>, <span class="highlight">tu forma de pensar</span>, hasta <span class="highlight">tus ojos</span>… todo en ti es demasiado WOW.</p>
+      <p>Lo tienes todo, Aymar. Y llevaba tiempo queriendo decírtelo, aunque sea en una página web random que hice pensando en ti.</p>
+      <span class="stamp">📍 nos conocimos en el poli</span>
+    </section>
+
+    <section>
+      <div class="polaroid">
+        <div class="tape" aria-hidden="true"></div>
+        <div class="polaroid-inner">💛</div>
+        <div class="polaroid-caption">Aymar ✨</div>
+      </div>
+      <p class="signoff" style="text-align:center;">con cariño, <span>Carl</span></p>
+    </section>
+
+    <section id="game-section">
+      <div class="game-card">
+        <h2 id="question-title">Antes de que sigas leyendo mi mente...</h2>
+        <p id="question-sub">tengo una pregunta que hacerte.</p>
+
+        <button class="ask-btn" id="askBtn">Hacer la pregunta</button>
+
+        <div class="question-wrap" id="questionWrap">
+          <h2>¿Quieres salir conmigo?</h2>
+          <div class="btn-area" id="btnArea">
+            <button class="btn-yes" id="btnYes">Sí 💛</button>
+            <button class="btn-no" id="btnNo">No</button>
+          </div>
+          <p class="hint">psst… prueba a tocar el "no" 👀</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>hecho por Carl, para Aymar</footer>
+  </div>
+</div>
+
+<div class="reveal" id="reveal">
+
+  <div class="step" id="step-place">
+    <span class="step-eyebrow">paso 1</span>
+    <h2>¡Sabía que dirías que sí! 🎉</h2>
+    <p>Ahora escoge tú: ¿a dónde te gustaría ir?</p>
+    <div class="place-grid" id="placeGrid">
+      <div class="place-card" data-place="Cine">
+        <span class="icon">🎬</span><span class="label">Cine</span>
+      </div>
+      <div class="place-card" data-place="Parque">
+        <span class="icon">🌳</span><span class="label">Parque</span>
+      </div>
+      <div class="place-card" data-place="Plaza">
+        <span class="icon">🛍️</span><span class="label">Plaza</span>
+      </div>
+    </div>
+    <div class="step-actions">
+      <button class="btn-primary" id="toStep2" disabled>Siguiente</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-date">
+    <span class="step-eyebrow">paso 2</span>
+    <h2>Ahora agenda tú la cita</h2>
+    <p id="dateSub">Elige el día que más te acomode.</p>
+    <div class="calendar" id="calendar">
+      <div class="cal-header">
+        <button id="prevMonth" type="button" aria-label="Mes anterior">‹</button>
+        <span class="cal-month" id="calMonth"></span>
+        <button id="nextMonth" type="button" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="selection-summary" id="dateSummary"></div>
+    <div class="step-actions">
+      <button class="btn-secondary" id="backToStep1">Atrás</button>
+      <button class="btn-primary" id="toStep3" disabled>Confirmar cita</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-final">
+    <span class="step-eyebrow">listo</span>
+    <h2>Nuestra cita está lista 💛</h2>
+    <p id="finalSummary"></p>
+    <p>Te espero con mucho amor.</p>
+    <p class="signoff">Te quiero. — <span>Carl</span></p>
+  </div>
+
+</div>
+
+<script>
+  // Reveal-on-scroll for sections
+  const sections = document.querySelectorAll('section');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.2 });
+  sections.forEach(s => io.observe(s));
+
+  // Reveal question
+  const askBtn = document.getElementById('askBtn');
+  const questionWrap = document.getElementById('questionWrap');
+  askBtn.addEventListener('click', () => {
+    questionWrap.classList.add('active');
+    askBtn.style.display = 'none';
+    document.getElementById('question-title').textContent = 'Ok, aquí va:';
+    document.getElementById('question-sub').style.display = 'none';
+  });
+
+  // Dodging "No" button
+  const btnArea = document.getElementById('btnArea');
+  const btnNo = document.getElementById('btnNo');
+  const btnYes = document.getElementById('btnYes');
+  let dodgeCount = 0;
+  const maxGrow = 6;
+
+  function moveNoButton(){
+    const areaRect = btnArea.getBoundingClientRect();
+    const btnRect = btnNo.getBoundingClientRect();
+    const padding = 10;
+    const maxX = areaRect.width - btnRect.width - padding;
+    const maxY = areaRect.height - btnRect.height - padding;
+    const newX = padding + Math.random() * Math.max(maxX - padding, 0);
+    const newY = padding + Math.random() * Math.max(maxY - padding, 0);
+    btnNo.style.left = newX + btnRect.width / 2 + 'px';
+    btnNo.style.top = newY + btnRect.height / 2 + 'px';
+
+    dodgeCount = Math.min(dodgeCount + 1, maxGrow);
+    const scale = 1 + dodgeCount * 0.06;
+    btnYes.style.transform = 'scale(' + scale + ')';
+    btnYes.style.fontSize = (1.05 + dodgeCount * 0.05) + 'rem';
+  }
+
+  function distance(x1,y1,x2,y2){
+    return Math.hypot(x1-x2, y1-y2);
+  }
+
+  function proximityCheck(clientX, clientY){
+    const rect = btnNo.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const safe = 65;
+    if(distance(clientX, clientY, cx, cy) < safe){
+      moveNoButton();
+    }
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    if(!questionWrap.classList.contains('active')) return;
+    proximityCheck(e.clientX, e.clientY);
+  });
+
+  document.addEventListener('touchstart', (e) => {
+    if(!questionWrap.classList.contains('active')) return;
+    for(const t of e.touches){ proximityCheck(t.clientX, t.clientY); }
+  }, { passive:true });
+
+  document.addEventListener('touchmove', (e) => {
+    if(!questionWrap.classList.contains('active')) return;
+    for(const t of e.touches){ proximityCheck(t.clientX, t.clientY); }
+  }, { passive:true });
+
+  // In case of a stray direct hit, still dodge instead of "selecting" it
+  btnNo.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  // Give it a first random position + gentle idle wiggle
+  window.addEventListener('load', () => {
+    moveNoButton();
+  });
+
+  // Yes -> open the 3-step flow (lugar -> fecha -> confirmación)
+  const reveal = document.getElementById('reveal');
+  const steps = {
+    place: document.getElementById('step-place'),
+    date: document.getElementById('step-date'),
+    final: document.getElementById('step-final'),
+  };
+
+  function showStep(name){
+    Object.values(steps).forEach(s => s.classList.remove('active'));
+    steps[name].classList.add('active');
+  }
+
+  btnYes.addEventListener('click', () => {
+    reveal.classList.add('active');
+    showStep('place');
+    launchHearts();
+  });
+
+  // --- Paso 1: elegir lugar ---
+  let chosenPlace = null;
+  const placeGrid = document.getElementById('placeGrid');
+  const toStep2 = document.getElementById('toStep2');
+
+  placeGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.place-card');
+    if(!card) return;
+    document.querySelectorAll('.place-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    chosenPlace = card.dataset.place;
+    toStep2.disabled = false;
+  });
+
+  toStep2.addEventListener('click', () => showStep('date'));
+  document.getElementById('backToStep1').addEventListener('click', () => showStep('place'));
+
+  // --- Paso 2: mini calendario ---
+  let calDate = new Date();
+  calDate.setDate(1);
+  let chosenDate = null;
+
+  const calMonth = document.getElementById('calMonth');
+  const calGrid = document.getElementById('calGrid');
+  const dateSummary = document.getElementById('dateSummary');
+  const toStep3 = document.getElementById('toStep3');
+  const dows = ['L','M','X','J','V','S','D'];
+  const monthNames = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  function startOfToday(){
+    const t = new Date();
+    t.setHours(0,0,0,0);
+    return t;
+  }
+
+  function renderCalendar(){
+    calMonth.textContent = monthNames[calDate.getMonth()] + ' ' + calDate.getFullYear();
+    calGrid.innerHTML = '';
+    dows.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'dow';
+      el.textContent = d;
+      calGrid.appendChild(el);
+    });
+
+    const year = calDate.getFullYear();
+    const month = calDate.getMonth();
+    const firstDay = new Date(year, month, 1);
+    // Monday-first offset
+    let startOffset = firstDay.getDay() - 1;
+    if(startOffset < 0) startOffset = 6;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = startOfToday();
+
+    for(let i=0; i<startOffset; i++){
+      const el = document.createElement('div');
+      el.className = 'cal-day empty';
+      calGrid.appendChild(el);
+    }
+
+    for(let d=1; d<=daysInMonth; d++){
+      const el = document.createElement('div');
+      el.className = 'cal-day';
+      el.textContent = d;
+      const thisDate = new Date(year, month, d);
+      if(thisDate < today){
+        el.classList.add('disabled');
+      } else {
+        el.addEventListener('click', () => {
+          chosenDate = thisDate;
+          document.querySelectorAll('.cal-day.selected').forEach(x => x.classList.remove('selected'));
+          el.classList.add('selected');
+          dateSummary.textContent = 'Elegiste el ' + d + ' de ' + monthNames[month] + ' 💛';
+          toStep3.disabled = false;
+        });
+      }
+      calGrid.appendChild(el);
+    }
+
+    const prevBtn = document.getElementById('prevMonth');
+    const isCurrentMonth = year === startOfToday().getFullYear() && month === startOfToday().getMonth();
+    prevBtn.disabled = isCurrentMonth;
+  }
+
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    calDate.setMonth(calDate.getMonth() - 1);
+    renderCalendar();
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    calDate.setMonth(calDate.getMonth() + 1);
+    renderCalendar();
+  });
+
+  renderCalendar();
+
+  // --- Paso 3: confirmación final ---
+  const finalSummary = document.getElementById('finalSummary');
+  toStep3.addEventListener('click', () => {
+    const dayStr = chosenDate.getDate() + ' de ' + monthNames[chosenDate.getMonth()];
+    finalSummary.textContent = chosenPlace + ', el ' + dayStr + '. Ya quiero que llegue ese día.';
+    showStep('final');
+    launchHearts();
+  });
+
+  function launchHearts(){
+    const emojis = ['💛','✨','💌','🌷'];
+    for(let i=0; i<28; i++){
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        h.style.left = Math.random()*100 + 'vw';
+        h.style.animationDuration = (3 + Math.random()*2.5) + 's';
+        h.style.fontSize = (1 + Math.random()*1.4) + 'rem';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 6000);
+      }, i * 90);
+    }
+  }
+</script>
+
+</body>
+</html>
